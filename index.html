@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oficina de Agentes 3D · Coordinador y Validador (Gemini)</title>
+  <title>Oficina Multiagente 3D por Departamentos · Gemini</title>
   <style>
     :root {
       --bg: #0c1018;
@@ -60,16 +60,16 @@
 
     .layout {
       display: grid;
-      grid-template-columns: minmax(340px, 1.5fr) minmax(300px, 1fr);
+      grid-template-columns: minmax(340px, 1.55fr) minmax(320px, 1fr);
       gap: 14px;
       padding: 14px;
       flex: 1;
-      max-width: 1440px;
+      max-width: 1480px;
       width: 100%;
       margin: 0 auto;
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 1020px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -86,28 +86,16 @@
     .viewport-wrap {
       position: relative;
       width: 100%;
-      height: 460px;
+      height: 450px;
       border-radius: 8px;
       overflow: hidden;
       border: 2px solid var(--border);
       background: #0a0e16;
     }
 
-    #sceneContainer {
-      width: 100%;
-      height: 100%;
-    }
-
-    #sceneContainer canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-    }
-
-    #sceneContainer canvas:active {
-      cursor: grabbing;
-    }
+    #sceneContainer { width: 100%; height: 100%; }
+    #sceneContainer canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    #sceneContainer canvas:active { cursor: grabbing; }
 
     .hud-overlay {
       position: absolute;
@@ -122,35 +110,32 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
     }
 
     .bubble {
       background: rgba(248, 250, 252, 0.96);
       color: #0f172a;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
       border: 1px solid #cbd5e1;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      max-width: 180px;
+      max-width: 170px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .tag {
-      background: rgba(12, 16, 24, 0.88);
+      background: rgba(12, 16, 24, 0.9);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       padding: 2px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
     }
-
-    .tag.coord { border-color: var(--accent); color: #9ecaff; }
-    .tag.val { border-color: var(--accent-2); color: #86efac; }
 
     .controls-row {
       display: flex;
@@ -169,33 +154,68 @@
       border-radius: 7px;
       padding: 8px 10px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       width: 100%;
     }
 
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
+    textarea { min-height: 68px; resize: vertical; }
 
     button {
       background: var(--accent);
       color: #08111e;
       border: none;
       border-radius: 7px;
-      padding: 8px 13px;
+      padding: 8px 12px;
       font-family: inherit;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
     button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: rgba(248, 113, 113, 0.16); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.45); }
 
-    button.secondary {
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .dept-card {
       background: var(--panel-2);
-      color: var(--text);
       border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dept-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .agent-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: rgba(12, 16, 24, 0.65);
+    }
+
+    .agent-chip button {
+      padding: 2px 6px;
+      font-size: 10.5px;
     }
 
     .log {
@@ -203,9 +223,9 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
-      height: 310px;
+      height: 290px;
       overflow-y: auto;
-      font-size: 12.5px;
+      font-size: 12px;
       line-height: 1.45;
       display: flex;
       flex-direction: column;
@@ -222,9 +242,10 @@
     .log-item.validator { border-left-color: var(--accent-2); }
     .log-item.router { border-left-color: var(--warn); }
     .log-item.error { border-left-color: var(--danger); }
+    .log-item.subagent { border-left-color: #c084fc; }
 
-    .meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-    .small { font-size: 12px; color: var(--muted); }
+    .meta { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; }
+    .small { font-size: 11.5px; color: var(--muted); }
 
     details {
       background: var(--panel-2);
@@ -233,53 +254,37 @@
       padding: 8px 10px;
     }
 
-    summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+    summary { cursor: pointer; font-weight: 700; font-size: 12.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 8px; margin-top: 8px; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 600px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span>Oficina de Agentes 3D</span>
+      <span>Oficina Multiagente 3D</span>
       <span class="pill" id="clockBadge">--:--:--</span>
+      <span class="pill" id="agentCountBadge">0 agentes</span>
     </div>
-    <div class="controls-row">
-      <span class="small" id="modeBadge">Modo: Simulación (sin API Key)</span>
-    </div>
+    <div class="small" id="modeBadge">Modo: Simulación (sin API Key)</div>
   </header>
 
   <main class="layout">
     <section class="card">
       <div class="viewport-wrap">
         <div id="sceneContainer"></div>
-        <div class="hud-overlay">
-          <div class="agent-label" id="labelCoord">
-            <div class="bubble" id="bubbleCoord">Listo</div>
-            <div class="tag coord">Coordinador</div>
-          </div>
-          <div class="agent-label" id="labelVal">
-            <div class="bubble" id="bubbleVal">Reloj OK</div>
-            <div class="tag val">Validador</div>
-          </div>
-        </div>
+        <div class="hud-overlay" id="hudOverlay"></div>
       </div>
 
       <div class="controls-row">
-        <select id="targetMode" style="max-width: 240px;">
-          <option value="auto">Auto (Coordinador decide)</option>
-          <option value="coordinator">Directo → Coordinador</option>
-          <option value="validator">Directo → Validador</option>
-          <option value="both">Colaborativo (Ambos)</option>
+        <select id="senderSelect" style="max-width: 210px;" title="Remitente inicial"></select>
+        <select id="targetMode" style="max-width: 240px;" title="Modo de enrutamiento">
+          <option value="auto">Auto (Coordinador enruta)</option>
+          <option value="collaborate">Coordinador → Subagente → Validador</option>
         </select>
         <button class="secondary" id="quickTimeBtn" type="button">Preguntar hora</button>
         <button class="secondary" id="resetCamBtn" type="button">Reset cámara</button>
@@ -290,17 +295,36 @@
         <input
           id="promptInput"
           type="text"
-          placeholder="Ej: ¿Qué hora es? / Planifica una reunión y valida el horario"
+          placeholder="Ej: ¿Qué hora es? / Revisa el despliegue y valida la hora"
           value="¿Qué hora es?"
         />
         <button id="sendBtn" type="button">Enviar</button>
       </div>
 
+      <details open>
+        <summary>Departamentos y Subagentes (persistidos en localStorage)</summary>
+        <div class="grid-3">
+          <input id="newAgentName" type="text" placeholder="Nombre del subagente (ej: QA Bot)" />
+          <select id="newAgentDept">
+            <option value="Operaciones">Operaciones</option>
+            <option value="Producto">Producto</option>
+            <option value="Seguridad">Seguridad</option>
+            <option value="Validación">Validación</option>
+            <option value="Coordinación">Coordinación</option>
+          </select>
+          <button id="addAgentBtn" type="button">+ Agregar</button>
+        </div>
+        <div style="margin-top: 8px;">
+          <input id="newAgentSpecialty" type="text" placeholder="Especialidad (ej: revisar logs, estimar tiempos, redactar)" />
+        </div>
+        <div class="dept-grid" id="deptBoard" style="margin-top: 10px;"></div>
+      </details>
+
       <details>
-        <summary>Configuración Gemini API & Matriz de Capacidades</summary>
+        <summary>Configuración Gemini API</summary>
         <div class="grid-2">
           <div>
-            <label class="small" for="apiKeyInput">Gemini API Key (localStorage)</label>
+            <label class="small" for="apiKeyInput">Gemini API Key</label>
             <input id="apiKeyInput" type="password" placeholder="AIza..." />
           </div>
           <div>
@@ -309,24 +333,24 @@
           </div>
         </div>
         <div style="margin-top: 8px;">
-          <label class="small" for="routingRulesInput">Reglas de enrutamiento del Coordinador</label>
+          <label class="small" for="routingRulesInput">Reglas extra de coordinación</label>
           <textarea id="routingRulesInput"></textarea>
         </div>
         <div class="controls-row" style="margin-top: 8px;">
           <button class="secondary" id="saveConfigBtn" type="button">Guardar</button>
-          <button class="secondary" id="resetConfigBtn" type="button">Restaurar reglas</button>
+          <button class="secondary" id="resetAgentsBtn" type="button">Restaurar base</button>
         </div>
       </details>
     </section>
 
     <aside class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>Bitácora de interacción</strong>
+        <strong>Bus de comunicación inter-agentes</strong>
         <span class="small" id="statusText">Listo</span>
       </div>
       <div class="log" id="logBox"></div>
       <div class="small">
-        Arrastra para orbitar, rueda para zoom y haz clic en un agente en 3D para seleccionarlo.
+        Haz clic en un agente en 3D para fijarlo como destino directo o usa el selector de remitente.
       </div>
     </aside>
   </main>
@@ -335,48 +359,55 @@
     import * as THREE from "https://esm.sh/three@0.170.0";
     import { OrbitControls } from "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js";
 
-    const STORAGE_KEY = "agent_office_3d_gemini_v1";
-    const DEFAULT_RULES = [
-      "validator: hora actual, reloj, fecha, zona horaria, verificación estricta, auditoría, cumplimiento.",
-      "coordinator: planificación, ideas, resúmenes, redacción, priorización, conversación general.",
-      "both: decisiones que requieren planear y verificar hora, fechas o límites."
-    ].join("\n");
+    const STORAGE_KEY = "agent_office_3d_multi_v1";
+    const DEPT_COLORS = {
+      Coordinación: 0x4da3ff,
+      Validación: 0x34d399,
+      Operaciones: 0xfbbf24,
+      Producto: 0xc084fc,
+      Seguridad: 0xf87171
+    };
+
+    const DEFAULT_AGENTS = [
+      { id: "coord", name: "Coordinador", dept: "Coordinación", specialty: "enrutar, planificar y consolidar", fixed: true },
+      { id: "val", name: "Validador", dept: "Validación", specialty: "hora actual, reloj, auditoría y cumplimiento", fixed: true },
+      { id: "ops", name: "Ops Bot", dept: "Operaciones", specialty: "flujos, despliegues y tiempos", fixed: false }
+    ];
 
     const els = {
       container: document.getElementById("sceneContainer"),
+      hudOverlay: document.getElementById("hudOverlay"),
       clockBadge: document.getElementById("clockBadge"),
+      agentCountBadge: document.getElementById("agentCountBadge"),
       modeBadge: document.getElementById("modeBadge"),
+      senderSelect: document.getElementById("senderSelect"),
       targetMode: document.getElementById("targetMode"),
       quickTimeBtn: document.getElementById("quickTimeBtn"),
       resetCamBtn: document.getElementById("resetCamBtn"),
       clearLogBtn: document.getElementById("clearLogBtn"),
       promptInput: document.getElementById("promptInput"),
       sendBtn: document.getElementById("sendBtn"),
+      newAgentName: document.getElementById("newAgentName"),
+      newAgentDept: document.getElementById("newAgentDept"),
+      newAgentSpecialty: document.getElementById("newAgentSpecialty"),
+      addAgentBtn: document.getElementById("addAgentBtn"),
+      deptBoard: document.getElementById("deptBoard"),
       apiKeyInput: document.getElementById("apiKeyInput"),
       modelInput: document.getElementById("modelInput"),
       routingRulesInput: document.getElementById("routingRulesInput"),
       saveConfigBtn: document.getElementById("saveConfigBtn"),
-      resetConfigBtn: document.getElementById("resetConfigBtn"),
+      resetAgentsBtn: document.getElementById("resetAgentsBtn"),
       logBox: document.getElementById("logBox"),
-      statusText: document.getElementById("statusText"),
-      labelCoord: document.getElementById("labelCoord"),
-      labelVal: document.getElementById("labelVal"),
-      bubbleCoord: document.getElementById("bubbleCoord"),
-      bubbleVal: document.getElementById("bubbleVal")
+      statusText: document.getElementById("statusText")
     };
 
-    // --- Escena Three.js ---
+    // --- Escena 3D ---
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0c1018);
 
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      els.container.clientWidth / els.container.clientHeight,
-      0.1,
-      100
-    );
-    const DEFAULT_CAM_POS = new THREE.Vector3(0, 7.2, 9.8);
-    camera.position.copy(DEFAULT_CAM_POS);
+    const camera = new THREE.PerspectiveCamera(45, els.container.clientWidth / els.container.clientHeight, 0.1, 100);
+    const DEFAULT_CAM = new THREE.Vector3(0, 9.2, 12.2);
+    camera.position.copy(DEFAULT_CAM);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -385,141 +416,53 @@
     els.container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.8, 0);
+    controls.target.set(0, 0.6, 0);
     controls.maxPolarAngle = Math.PI / 2 - 0.08;
-    controls.minDistance = 4.5;
-    controls.maxDistance = 18;
     controls.update();
 
-    // Luces
-    scene.add(new THREE.AmbientLight(0x9fb4dc, 0.85));
-    const dirLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
-    dirLight.position.set(5, 10, 6);
+    scene.add(new THREE.AmbientLight(0x9fb4dc, 0.9));
+    const dirLight = new THREE.DirectionalLight(0xfff1d6, 1.3);
+    dirLight.position.set(6, 12, 7);
     dirLight.castShadow = true;
     scene.add(dirLight);
 
-    // Piso y paredes
     const floor = new THREE.Mesh(
-      new THREE.BoxGeometry(12, 0.3, 8),
-      new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.85 })
+      new THREE.BoxGeometry(15, 0.3, 10),
+      new THREE.MeshStandardMaterial({ color: 0x2f251d, roughness: 0.88 })
     );
     floor.position.y = -0.15;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(12, 12, 0x5c4a38, 0x4a3b2c);
+    const grid = new THREE.GridHelper(15, 15, 0x5c4d3e, 0x41362b);
     grid.position.y = 0.01;
     scene.add(grid);
 
-    const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(12, 3.4, 0.3),
-      new THREE.MeshStandardMaterial({ color: 0x263147, roughness: 0.9 })
-    );
-    backWall.position.set(0, 1.7, -4.15);
-    scene.add(backWall);
+    const agentsGroup = new THREE.Group();
+    scene.add(agentsGroup);
 
-    // Escritorios
-    function createDesk(x, z, screenColor) {
-      const group = new THREE.Group();
-      const top = new THREE.Mesh(
-        new THREE.BoxGeometry(2.3, 0.16, 1.15),
-        new THREE.MeshStandardMaterial({ color: 0x7a4f2a })
-      );
-      top.position.y = 0.95;
-      top.castShadow = true;
-      group.add(top);
-
-      const monitor = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 0.58, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0x111827, emissive: screenColor, emissiveIntensity: 0.35 })
-      );
-      monitor.position.set(0, 1.34, -0.25);
-      group.add(monitor);
-
-      group.position.set(x, 0, z);
-      scene.add(group);
-    }
-
-    createDesk(-3.2, -1.6, 0x4da3ff);
-    createDesk(3.2, -1.6, 0x34d399);
-
-    // Agentes 3D
-    function createAgentMesh(colorHex, id) {
-      const group = new THREE.Group();
-      group.userData.agentId = id;
-
-      const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.36, 0.42, 1.05, 16),
-        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.5 })
-      );
-      body.position.y = 0.55;
-      body.castShadow = true;
-      group.add(body);
-
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.34, 16, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf4c79c, roughness: 0.6 })
-      );
-      head.position.y = 1.38;
-      head.castShadow = true;
-      group.add(head);
-
-      const badge = new THREE.Mesh(
-        new THREE.BoxGeometry(0.26, 0.1, 0.08),
-        new THREE.MeshBasicMaterial({ color: 0xffffff })
-      );
-      badge.position.set(0, 0.85, 0.38);
-      group.add(badge);
-
-      scene.add(group);
-      return group;
-    }
-
-    const agents = {
-      coordinator: {
-        id: "coordinator",
-        name: "Coordinador",
-        home: new THREE.Vector3(-3.2, 0, -0.35),
-        mesh: createAgentMesh(0x4da3ff, "coordinator"),
-        labelEl: els.labelCoord,
-        bubbleEl: els.bubbleCoord,
-        walkPhase: 0
-      },
-      validator: {
-        id: "validator",
-        name: "Validador",
-        home: new THREE.Vector3(3.2, 0, -0.35),
-        mesh: createAgentMesh(0x34d399, "validator"),
-        labelEl: els.labelVal,
-        bubbleEl: els.bubbleVal,
-        walkPhase: 0
-      }
-    };
-
-    agents.coordinator.mesh.position.copy(agents.coordinator.home);
-    agents.validator.mesh.position.copy(agents.validator.home);
-
-    // Paquete viajero 3D
     const packetMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.24, 0),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.5 })
+      new THREE.OctahedronGeometry(0.25, 0),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.55 })
     );
     packetMesh.visible = false;
     scene.add(packetMesh);
 
-    const state = { busy: false, packetAnim: null };
-
-    function setBubble(agentKey, text) {
-      agents[agentKey].bubbleEl.textContent = text;
-    }
+    const runtimeAgents = new Map();
+    let config = {
+      apiKey: "",
+      model: "gemini-2.5-flash",
+      rules: "Prioriza al Validador para hora/reloj/auditoría y consulta subagentes del departamento relevante.",
+      agents: structuredClone(DEFAULT_AGENTS)
+    };
+    let busy = false;
 
     function getClock() {
-      return new Date().toLocaleTimeString("es-CO", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
+      return new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     }
 
     function addLog(kind, author, text) {
@@ -530,16 +473,152 @@
       els.logBox.scrollTop = els.logBox.scrollHeight;
     }
 
-    function escapeHtml(s) {
-      return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        apiKey: els.apiKeyInput.value.trim(),
+        model: els.modelInput.value.trim() || "gemini-2.5-flash",
+        rules: els.routingRulesInput.value.trim(),
+        agents: config.agents
+      }));
+      updateModeBadge();
     }
 
-    function moveAgent3D(agent, target, durationMs = 950) {
+    function updateModeBadge() {
+      const hasKey = Boolean(els.apiKeyInput.value.trim());
+      els.modeBadge.textContent = hasKey
+        ? `Modo: Gemini (${els.modelInput.value.trim() || "gemini-2.5-flash"})`
+        : "Modo: Simulación (sin API Key)";
+      els.agentCountBadge.textContent = `${config.agents.length} agentes`;
+    }
+
+    function computeSlot(index, total) {
+      const cols = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(total))));
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      const spacingX = 3.2;
+      const spacingZ = 3.1;
+      const offsetX = -((cols - 1) * spacingX) / 2;
+      const offsetZ = -1.6;
+      return new THREE.Vector3(offsetX + col * spacingX, 0, offsetZ + row * spacingZ);
+    }
+
+    function rebuildOffice() {
+      agentsGroup.clear();
+      els.hudOverlay.innerHTML = "";
+      runtimeAgents.clear();
+
+      config.agents.forEach((cfg, idx) => {
+        const home = computeSlot(idx, config.agents.length);
+        const colorHex = DEPT_COLORS[cfg.dept] || 0x94a3b8;
+
+        // Zona de departamento en el piso
+        const zone = new THREE.Mesh(
+          new THREE.RingGeometry(0.95, 1.12, 28),
+          new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide })
+        );
+        zone.rotation.x = -Math.PI / 2;
+        zone.position.set(home.x, 0.03, home.z);
+        agentsGroup.add(zone);
+
+        // Escritorio
+        const desk = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 0.14, 0.85),
+          new THREE.MeshStandardMaterial({ color: 0x7a4f2a })
+        );
+        desk.position.set(home.x, 0.85, home.z - 0.75);
+        agentsGroup.add(desk);
+
+        // Avatar 3D
+        const mesh = new THREE.Group();
+        mesh.userData.agentId = cfg.id;
+
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.38, 0.95, 14),
+          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.5 })
+        );
+        body.position.y = 0.5;
+        mesh.add(body);
+
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.3, 14, 14),
+          new THREE.MeshStandardMaterial({ color: 0xf4c79c, roughness: 0.6 })
+        );
+        head.position.y = 1.25;
+        mesh.add(head);
+
+        mesh.position.copy(home);
+        agentsGroup.add(mesh);
+
+        // Etiqueta HUD
+        const labelEl = document.createElement("div");
+        labelEl.className = "agent-label";
+        const bubbleEl = document.createElement("div");
+        bubbleEl.className = "bubble";
+        bubbleEl.textContent = cfg.dept;
+        const tagEl = document.createElement("div");
+        tagEl.className = "tag";
+        tagEl.textContent = `${cfg.name} · ${cfg.dept}`;
+        labelEl.append(bubbleEl, tagEl);
+        els.hudOverlay.appendChild(labelEl);
+
+        runtimeAgents.set(cfg.id, { ...cfg, home, mesh, labelEl, bubbleEl, walkPhase: 0 });
+      });
+
+      renderDeptBoard();
+      renderSenderSelect();
+      updateModeBadge();
+    }
+
+    function renderDeptBoard() {
+      const grouped = new Map();
+      for (const a of config.agents) {
+        if (!grouped.has(a.dept)) grouped.set(a.dept, []);
+        grouped.get(a.dept).push(a);
+      }
+
+      els.deptBoard.innerHTML = "";
+      for (const [dept, list] of grouped.entries()) {
+        const card = document.createElement("div");
+        card.className = "dept-card";
+        const hex = `#${(DEPT_COLORS[dept] || 0x94a3b8).toString(16).padStart(6, "0")}`;
+        card.innerHTML = `<div class="dept-title" style="color:${hex}"><span>${escapeHtml(dept)}</span><span>${list.length}</span></div>`;
+        for (const a of list) {
+          const row = document.createElement("div");
+          row.className = "agent-chip";
+          row.innerHTML = `<span title="${escapeHtml(a.specialty)}">${escapeHtml(a.name)}</span>`;
+          if (!a.fixed) {
+            const btn = document.createElement("button");
+            btn.className = "danger";
+            btn.type = "button";
+            btn.textContent = "×";
+            btn.addEventListener("click", () => {
+              config.agents = config.agents.filter((x) => x.id !== a.id);
+              saveState();
+              rebuildOffice();
+            });
+            row.appendChild(btn);
+          }
+          card.appendChild(row);
+        }
+        els.deptBoard.appendChild(card);
+      }
+    }
+
+    function renderSenderSelect() {
+      const prev = els.senderSelect.value;
+      els.senderSelect.innerHTML = config.agents
+        .map((a) => `<option value="${escapeHtml(a.id)}">Desde: ${escapeHtml(a.name)} (${escapeHtml(a.dept)})</option>`)
+        .join("");
+      if (prev && config.agents.some((a) => a.id === prev)) {
+        els.senderSelect.value = prev;
+      }
+    }
+
+    function moveAgent3D(agent, target, durationMs = 750) {
       return new Promise((resolve) => {
         const start = agent.mesh.position.clone();
         const t0 = performance.now();
         agent.mesh.lookAt(target.x, agent.mesh.position.y, target.z);
-
         function tick(now) {
           const p = Math.min(1, (now - t0) / durationMs);
           const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
@@ -557,15 +636,15 @@
       });
     }
 
-    function animatePacket(fromVec, toVec, durationMs = 600) {
+    function animatePacket(fromVec, toVec, durationMs = 500) {
       return new Promise((resolve) => {
         packetMesh.visible = true;
         const t0 = performance.now();
         function tick(now) {
           const p = Math.min(1, (now - t0) / durationMs);
           packetMesh.position.lerpVectors(fromVec, toVec, p);
-          packetMesh.position.y = 1.35 + Math.sin(p * Math.PI) * 0.7;
-          packetMesh.rotation.y += 0.2;
+          packetMesh.position.y = 1.3 + Math.sin(p * Math.PI) * 0.65;
+          packetMesh.rotation.y += 0.22;
           if (p >= 1) {
             packetMesh.visible = false;
             resolve();
@@ -577,67 +656,28 @@
       });
     }
 
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    function localRoute(prompt) {
+    function pickDynamicTargets(prompt) {
       const q = prompt.toLowerCase();
-      const needsVal = /(hora|reloj|fecha|validar|verificar|auditar|cumple|exacto|zona horaria)/i.test(q);
-      const needsCoord = /(plan|idea|resumen|resume|redactar|organiza|cómo|como|explica)/i.test(q);
-      if (needsVal && needsCoord) return { route: "both", reason: "Requiere planificar y verificar." };
-      if (needsVal) return { route: "validator", reason: "Hora o validación estricta." };
-      return { route: "coordinator", reason: "Consulta general directa." };
-    }
-
-    async function callGeminiRoute(prompt, rules) {
-      const apiKey = els.apiKeyInput.value.trim();
-      const model = els.modelInput.value.trim() || "gemini-2.5-flash";
-      if (!apiKey) return localRoute(prompt);
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const body = {
-        contents: [{
-          role: "user",
-          parts: [{ text: `Reglas:\n${rules}\n\nPregunta: "${prompt}"` }]
-        }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              route: { type: "STRING", enum: ["coordinator", "validator", "both"] },
-              reason: { type: "STRING" }
-            },
-            required: ["route", "reason"]
-          },
-          temperature: 0.1
-        }
-      };
-
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        return JSON.parse(raw);
-      } catch (err) {
-        addLog("error", "Router fallback", `${err.message} · usando regla local.`);
-        return localRoute(prompt);
+      const targets = [];
+      const sub = config.agents.find((a) => !a.fixed && q.includes(a.name.toLowerCase()))
+        || config.agents.find((a) => !a.fixed);
+      if (sub && !/(hora|reloj)/i.test(q)) targets.push(sub.id);
+      if (/(hora|reloj|fecha|validar|verificar|auditar)/i.test(q) || els.targetMode.value === "collaborate") {
+        targets.push("val");
       }
+      if (targets.length === 0) targets.push("coord");
+      return targets;
     }
 
-    async function callGeminiAgent(role, userPrompt, extraContext = "") {
+    async function callAgent(agentCfg, prompt, context = "") {
       const apiKey = els.apiKeyInput.value.trim();
       const model = els.modelInput.value.trim() || "gemini-2.5-flash";
       const clock = getClock();
 
       if (!apiKey) {
-        if (role === "validator") return `Hora verificada: ${clock}.`;
-        if (extraContext) return `${extraContext} — Consolidado por el Coordinador.`;
-        return `Coordinador: "${userPrompt}" atendido en modo simulación.`;
+        if (agentCfg.id === "val") return `Hora verificada: ${clock}.`;
+        if (context) return `${agentCfg.name} (${agentCfg.dept}): consolidó "${context}".`;
+        return `${agentCfg.name} (${agentCfg.dept}): atendió "${prompt}".`;
       }
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -645,7 +685,7 @@
         contents: [{
           role: "user",
           parts: [{
-            text: `Rol: ${role}. Hora actual: ${clock}. Contexto: ${extraContext || "ninguno"}. Pregunta: ${userPrompt}`
+            text: `Eres ${agentCfg.name} del departamento ${agentCfg.dept} (${agentCfg.specialty}). Hora: ${clock}. Contexto: ${context || "ninguno"}. Mensaje: ${prompt}`
           }]
         }],
         generationConfig: { temperature: 0.3 }
@@ -665,75 +705,55 @@
       }
     }
 
-    async function runQuery() {
-      if (state.busy) return;
+    async function runMultiAgentFlow() {
+      if (busy) return;
       const prompt = els.promptInput.value.trim();
       if (!prompt) return;
 
-      state.busy = true;
+      busy = true;
       els.sendBtn.disabled = true;
-      els.statusText.textContent = "Enrutando...";
+      els.statusText.textContent = "Coordinando...";
       addLog("router", "Usuario", prompt);
 
-      const coord = agents.coordinator;
-      const val = agents.validator;
-      const rules = els.routingRulesInput.value.trim() || DEFAULT_RULES;
+      const sender = runtimeAgents.get(els.senderSelect.value) || runtimeAgents.get("coord");
+      const targetIds = pickDynamicTargets(prompt);
+      let accumulatedContext = "";
 
-      const decision = els.targetMode.value === "auto"
-        ? await callGeminiRoute(prompt, rules)
-        : { route: els.targetMode.value, reason: "Selección manual." };
+      for (const targetId of targetIds) {
+        const target = runtimeAgents.get(targetId);
+        if (!target || target.id === sender.id) continue;
 
-      if (els.targetMode.value === "auto") {
-        addLog("router", "Coordinador (Router)", `${decision.route} — ${decision.reason}`);
-      }
-
-      if (decision.route === "validator" && els.targetMode.value === "auto") {
-        els.statusText.textContent = "Caminando al Validador...";
-        setBubble("coordinator", "¿Qué hora es?");
-        await moveAgent3D(coord, new THREE.Vector3(val.home.x - 1.55, 0, val.home.z));
+        els.statusText.textContent = `${sender.name} → ${target.name}`;
+        sender.bubbleEl.textContent = `→ ${target.name}`;
+        await moveAgent3D(sender, new THREE.Vector3(target.home.x - 1.15, 0, target.home.z + 0.55));
         await animatePacket(
-          coord.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)),
-          val.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0))
+          sender.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)),
+          target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0))
         );
 
-        setBubble("validator", "Verificando...");
-        const valReply = await callGeminiAgent("validator", prompt);
-        setBubble("validator", getClock());
-        addLog("validator", "Validador", valReply);
+        target.bubbleEl.textContent = "Procesando...";
+        const reply = await callAgent(target, prompt, accumulatedContext);
+        target.bubbleEl.textContent = target.id === "val" ? getClock() : "OK";
+        addLog(target.id === "val" ? "validator" : "subagent", `${target.name} (${target.dept})`, reply);
+        accumulatedContext += ` [${target.name}: ${reply}]`;
 
-        await sleep(350);
-        await moveAgent3D(coord, coord.home);
-        setBubble("coordinator", "Listo");
+        await moveAgent3D(sender, sender.home);
+        sender.bubbleEl.textContent = sender.dept;
+      }
 
-        const finalReply = await callGeminiAgent("coordinator", prompt, valReply);
-        addLog("coordinator", "Coordinador", finalReply);
-      } else if (decision.route === "validator") {
-        setBubble("validator", "Validando...");
-        const reply = await callGeminiAgent("validator", prompt);
-        setBubble("validator", getClock());
-        addLog("validator", "Validador", reply);
-      } else if (decision.route === "both") {
-        setBubble("coordinator", "Consultando...");
-        await moveAgent3D(coord, new THREE.Vector3(val.home.x - 1.55, 0, val.home.z));
-        const valReply = await callGeminiAgent("validator", prompt);
-        addLog("validator", "Validador", valReply);
-        await moveAgent3D(coord, coord.home);
-        const finalReply = await callGeminiAgent("coordinator", prompt, valReply);
-        setBubble("coordinator", "Aprobado");
-        addLog("coordinator", "Coordinador", finalReply);
-      } else {
-        setBubble("coordinator", "Resolviendo...");
-        const reply = await callGeminiAgent("coordinator", prompt);
-        setBubble("coordinator", "Listo");
-        addLog("coordinator", "Coordinador", reply);
+      const coord = runtimeAgents.get("coord");
+      if (coord) {
+        const finalMsg = await callAgent(coord, prompt, accumulatedContext);
+        coord.bubbleEl.textContent = "Listo";
+        addLog("coordinator", `${coord.name} (${coord.dept})`, finalMsg);
       }
 
       els.statusText.textContent = "Listo";
       els.sendBtn.disabled = false;
-      state.busy = false;
+      busy = false;
     }
 
-    // Raycast para seleccionar agente en 3D
+    // Raycast clic en 3D
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     renderer.domElement.addEventListener("pointerdown", (e) => {
@@ -741,38 +761,31 @@
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(
-        [agents.coordinator.mesh, agents.validator.mesh],
-        true
-      );
+      const meshes = Array.from(runtimeAgents.values()).map((a) => a.mesh);
+      const hits = raycaster.intersectObjects(meshes, true);
       if (hits.length > 0) {
         let obj = hits[0].object;
         while (obj && !obj.userData.agentId) obj = obj.parent;
         if (obj?.userData.agentId) {
-          els.targetMode.value = obj.userData.agentId;
-          addLog("router", "Escena 3D", `Destino directo: ${obj.userData.agentId}.`);
+          els.senderSelect.value = obj.userData.agentId;
+          addLog("router", "Mapa 3D", `Remitente seleccionado: ${obj.userData.agentId}`);
         }
       }
     });
-
-    function projectLabel(agent) {
-      const pos = agent.mesh.position.clone().add(new THREE.Vector3(0, 2.05, 0));
-      pos.project(camera);
-      const w = els.container.clientWidth;
-      const h = els.container.clientHeight;
-      const x = (pos.x * 0.5 + 0.5) * w;
-      const y = (-pos.y * 0.5 + 0.5) * h;
-      agent.labelEl.style.left = `${x}px`;
-      agent.labelEl.style.top = `${y}px`;
-      agent.labelEl.style.display = pos.z > 1 ? "none" : "flex";
-    }
 
     function animate() {
       els.clockBadge.textContent = getClock();
       controls.update();
       renderer.render(scene, camera);
-      projectLabel(agents.coordinator);
-      projectLabel(agents.validator);
+
+      const w = els.container.clientWidth;
+      const h = els.container.clientHeight;
+      for (const agent of runtimeAgents.values()) {
+        const pos = agent.mesh.position.clone().add(new THREE.Vector3(0, 1.9, 0)).project(camera);
+        agent.labelEl.style.left = `${(pos.x * 0.5 + 0.5) * w}px`;
+        agent.labelEl.style.top = `${(-pos.y * 0.5 + 0.5) * h}px`;
+        agent.labelEl.style.display = pos.z > 1 ? "none" : "flex";
+      }
       requestAnimationFrame(animate);
     }
 
@@ -784,53 +797,58 @@
       renderer.setSize(w, h);
     });
 
-    function loadConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const cfg = raw ? JSON.parse(raw) : {};
-        els.apiKeyInput.value = cfg.apiKey || "";
-        els.modelInput.value = cfg.model || "gemini-2.5-flash";
-        els.routingRulesInput.value = cfg.rules || DEFAULT_RULES;
-      } catch {
-        els.routingRulesInput.value = DEFAULT_RULES;
-      }
-      updateModeBadge();
-    }
+    els.addAgentBtn.addEventListener("click", () => {
+      const name = els.newAgentName.value.trim();
+      if (!name) return;
+      const id = `sub_${Date.now().toString(36)}`;
+      config.agents.push({
+        id,
+        name,
+        dept: els.newAgentDept.value,
+        specialty: els.newAgentSpecialty.value.trim() || "apoyo departamental",
+        fixed: false
+      });
+      els.newAgentName.value = "";
+      els.newAgentSpecialty.value = "";
+      saveState();
+      rebuildOffice();
+      addLog("subagent", "Sistema", `Se incorporó a ${name} (${els.newAgentDept.value}).`);
+    });
 
-    function saveConfig() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        apiKey: els.apiKeyInput.value.trim(),
-        model: els.modelInput.value.trim() || "gemini-2.5-flash",
-        rules: els.routingRulesInput.value.trim() || DEFAULT_RULES
-      }));
-      updateModeBadge();
+    els.saveConfigBtn.addEventListener("click", () => {
+      saveState();
       addLog("router", "Configuración", "Guardada en localStorage.");
-    }
+    });
 
-    function updateModeBadge() {
-      const hasKey = Boolean(els.apiKeyInput.value.trim());
-      els.modeBadge.textContent = hasKey
-        ? `Modo: Gemini (${els.modelInput.value.trim() || "gemini-2.5-flash"})`
-        : "Modo: Simulación (sin API Key)";
-    }
+    els.resetAgentsBtn.addEventListener("click", () => {
+      config.agents = structuredClone(DEFAULT_AGENTS);
+      saveState();
+      rebuildOffice();
+      addLog("router", "Sistema", "Plantilla base restaurada.");
+    });
 
-    els.sendBtn.addEventListener("click", runQuery);
-    els.promptInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runQuery(); });
-    els.quickTimeBtn.addEventListener("click", () => { els.promptInput.value = "¿Qué hora es?"; runQuery(); });
+    els.sendBtn.addEventListener("click", runMultiAgentFlow);
+    els.promptInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runMultiAgentFlow(); });
+    els.quickTimeBtn.addEventListener("click", () => { els.promptInput.value = "¿Qué hora es?"; runMultiAgentFlow(); });
     els.resetCamBtn.addEventListener("click", () => {
-      camera.position.copy(DEFAULT_CAM_POS);
-      controls.target.set(0, 0.8, 0);
+      camera.position.copy(DEFAULT_CAM);
+      controls.target.set(0, 0.6, 0);
       controls.update();
     });
     els.clearLogBtn.addEventListener("click", () => { els.logBox.innerHTML = ""; });
-    els.saveConfigBtn.addEventListener("click", saveConfig);
-    els.resetConfigBtn.addEventListener("click", () => {
-      els.routingRulesInput.value = DEFAULT_RULES;
-      saveConfig();
-    });
 
-    loadConfig();
-    addLog("coordinator", "Sistema", "Oficina 3D lista. Haz clic en 'Preguntar hora' o en un agente.");
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      els.apiKeyInput.value = saved.apiKey || "";
+      els.modelInput.value = saved.model || "gemini-2.5-flash";
+      els.routingRulesInput.value = saved.rules || config.rules;
+      if (Array.isArray(saved.agents) && saved.agents.length >= 2) {
+        config.agents = saved.agents;
+      }
+    } catch {}
+
+    rebuildOffice();
+    addLog("coordinator", "Sistema", "Oficina multiagente 3D lista. Agrega subagentes o envía una consulta.");
     animate();
   </script>
 </body>
