@@ -3,706 +3,752 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oficina de Agentes — Coordinador & Validador (Gemini) as</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <title>Oficina de Agentes · Coordinador y Validador (Gemini)</title>
   <style>
     :root {
-      --bg-dark: #14110f;
-      --panel-bg: #1e1916;
-      --panel-border: #3a2e25;
-      --neon-cyan: #38bdf8;
-      --neon-amber: #f59e0b;
-      --neon-emerald: #34d399;
+      --bg: #11141c;
+      --panel: #191f2c;
+      --panel-2: #222a3b;
+      --border: #334059;
+      --text: #eef3ff;
+      --muted: #9fb0cf;
+      --accent: #4da3ff;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-dark);
-      color: #f5efe6;
       margin: 0;
-      overflow-x: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    .pixel-font {
-      font-family: 'Press Start 2P', monospace;
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 2px solid var(--border);
     }
 
-    /* Etiquetas tipo neón oscuro inspiradas en la referencia */
-    .neon-badge {
-      background: rgba(8, 18, 28, 0.92);
-      border: 2px solid var(--neon-cyan);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35), inset 0 0 8px rgba(56, 189, 248, 0.15);
-      border-radius: 6px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
     }
 
-    .neon-badge-amber {
-      background: rgba(24, 15, 6, 0.92);
-      border: 2px solid var(--neon-amber);
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35), inset 0 0 8px rgba(245, 158, 11, 0.15);
-      border-radius: 6px;
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
     }
 
-    .speech-bubble {
-      position: relative;
-      background: rgba(20, 16, 13, 0.96);
-      border: 2px solid #eab308;
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.45fr) minmax(300px, 1fr);
+      gap: 14px;
+      padding: 14px;
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 10px 8px 0 8px;
-      border-style: solid;
-      border-color: #eab308 transparent transparent transparent;
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #1b2130;
     }
 
-    .speech-bubble.cyan {
-      border-color: #38bdf8;
-    }
-
-    .speech-bubble.cyan::after {
-      border-color: #38bdf8 transparent transparent transparent;
-    }
-
-    canvas#officeCanvas {
+    canvas {
       display: block;
       width: 100%;
-      height: 100%;
+      height: auto;
       image-rendering: pixelated;
-      image-rendering: crisp-edges;
+      cursor: pointer;
     }
 
-    /* Scrollbar sutil */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
-    ::-webkit-scrollbar-track {
-      background: #171310;
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      width: 100%;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #3d3027;
-      border-radius: 9999px;
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--accent);
+      color: #091220;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .log {
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 250px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .log-item {
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--accent);
+    }
+
+    .log-item.validator {
+      border-left-color: var(--accent-2);
+    }
+
+    .log-item.router {
+      border-left-color: var(--warn);
+    }
+
+    .log-item.error {
+      border-left-color: var(--danger);
+    }
+
+    .meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    details {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- Barra superior -->
-  <header class="border-b border-[#342921] bg-[#1a1512]/95 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/50 flex items-center justify-center text-amber-300 pixel-font text-xs">
-          2A
-        </div>
-        <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-wide text-amber-100">
-            Oficina de Agentes <span class="text-sky-400 font-normal">· Coordinador & Validador</span>
-          </h1>
-          <p class="text-xs text-stone-400">Estilo pixel art cálido · Gemini API · Compatible con GitHub Pages</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <div id="liveClockPill" class="px-3 py-1.5 rounded-lg bg-[#241d18] border border-[#45362b] text-xs font-mono text-amber-300 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="liveClockText">Cargando hora...</span>
-        </div>
-        <span id="modeBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-stone-800 text-stone-300 border border-stone-700">
-          Modo Simulación
-        </span>
-      </div>
+<body>
+  <header>
+    <div class="brand">
+      <span>Oficina de Agentes · 2D</span>
+      <span class="pill" id="clockBadge">--:--:--</span>
+    </div>
+    <div class="controls-row">
+      <span class="small" id="modeBadge">Modo: Simulación (sin API Key)</span>
     </div>
   </header>
 
-  <!-- Contenedor principal -->
-  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 flex flex-col gap-5">
-    <!-- Escena Pixel Art -->
-    <section class="relative w-full rounded-2xl overflow-hidden border-2 border-[#3f3127] shadow-2xl bg-[#1a1411]" style="aspect-ratio: 16 / 8.2; min-height: 300px;">
-      <canvas id="officeCanvas"></canvas>
-
-      <!-- Etiquetas superiores sobre el canvas -->
-      <div class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-5">
-        <!-- Fila de burbujas de diálogo -->
-        <div class="grid grid-cols-2 gap-4 items-start pt-1">
-          <div class="flex flex-col items-center">
-            <div id="coordBubble" class="speech-bubble cyan px-3 py-2 text-xs sm:text-sm text-sky-100 max-w-xs sm:max-w-sm text-center opacity-95">
-              Listo para delegar consultas al Validador.
-            </div>
-          </div>
-          <div class="flex flex-col items-center">
-            <div id="valBubble" class="speech-bubble px-3 py-2 text-xs sm:text-sm text-amber-100 max-w-xs sm:max-w-sm text-center opacity-95">
-              Esperando solicitud de hora...
-            </div>
-          </div>
-        </div>
-
-        <!-- Fila inferior: placas neón de los 2 agentes -->
-        <div class="grid grid-cols-2 gap-4 items-end pb-1 sm:pb-2">
-          <div class="flex justify-center">
-            <div class="neon-badge px-3 py-1.5 text-center">
-              <div class="text-[10px] sm:text-xs font-bold tracking-wider text-sky-300 uppercase">Coordinador</div>
-              <div class="text-[9px] sm:text-[10px] text-sky-100/80">Enrutador & Respuesta Final</div>
-            </div>
-          </div>
-          <div class="flex justify-center">
-            <div class="neon-badge-amber px-3 py-1.5 text-center">
-              <div class="text-[10px] sm:text-xs font-bold tracking-wider text-amber-300 uppercase">Validador</div>
-              <div class="text-[9px] sm:text-[10px] text-amber-100/80">Reloj del Sistema & Verificación</div>
-            </div>
-          </div>
-        </div>
+  <main class="layout">
+    <section class="card">
+      <div class="canvas-wrap">
+        <canvas id="officeCanvas" width="640" height="380" title="Haz clic en un agente para hablar directamente"></canvas>
       </div>
+
+      <div class="controls-row">
+        <select id="targetMode" style="max-width: 240px;">
+          <option value="auto">Auto (Coordinador decide)</option>
+          <option value="coordinator">Directo → Coordinador</option>
+          <option value="validator">Directo → Validador</option>
+          <option value="both">Colaborativo (Ambos)</option>
+        </select>
+        <button class="secondary" id="quickTimeBtn" type="button">Preguntar hora</button>
+        <button class="secondary" id="clearLogBtn" type="button">Limpiar bitácora</button>
+      </div>
+
+      <div class="controls-row">
+        <input
+          id="promptInput"
+          type="text"
+          placeholder="Ej: ¿Qué hora es? / Resume este plan / Valida si el horario está correcto"
+          value="¿Qué hora es?"
+        />
+        <button id="sendBtn" type="button">Enviar</button>
+      </div>
+
+      <details>
+        <summary>Configuración Gemini API & Matriz de Capacidades</summary>
+        <div class="grid-2">
+          <div>
+            <label class="small" for="apiKeyInput">Gemini API Key (se guarda en localStorage)</label>
+            <input id="apiKeyInput" type="password" placeholder="AIza..." />
+          </div>
+          <div>
+            <label class="small" for="modelInput">Modelo</label>
+            <input id="modelInput" type="text" value="gemini-2.5-flash" />
+          </div>
+        </div>
+        <div style="margin-top: 8px;">
+          <label class="small" for="routingRulesInput">Reglas de enrutamiento del Coordinador</label>
+          <textarea id="routingRulesInput"></textarea>
+        </div>
+        <div class="controls-row" style="margin-top: 8px;">
+          <button class="secondary" id="saveConfigBtn" type="button">Guardar configuración</button>
+          <button class="secondary" id="resetConfigBtn" type="button">Restaurar reglas</button>
+        </div>
+      </details>
     </section>
 
-    <!-- Grid inferior: Controles + Bitácora -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Panel de consulta y API Key -->
-      <div class="lg:col-span-7 bg-[#1d1714] border border-[#382c23] rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg">
-        <div>
-          <label for="questionInput" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/90 mb-2">
-            Pregunta para la oficina
-          </label>
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <input
-              id="questionInput"
-              type="text"
-              value="¿Qué hora es?"
-              placeholder="Ej: ¿Qué hora es en mi zona horaria?"
-              class="flex-1 rounded-xl bg-[#14100d] border border-[#46362b] px-4 py-3 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-sky-400"
-            />
-            <button
-              id="askBtn"
-              type="button"
-              class="rounded-xl bg-gradient-to-r from-sky-500 to-amber-500 hover:from-sky-400 hover:to-amber-400 text-stone-950 font-bold px-5 py-3 text-sm transition shadow-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Consultar oficina
-            </button>
-          </div>
-        </div>
-
-        <!-- Configuración Gemini API Key -->
-        <div class="rounded-xl bg-[#15110e] border border-[#2f251e] p-3.5 flex flex-col gap-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <label for="apiKeyInput" class="text-xs font-semibold text-stone-300">
-              Gemini API Key <span class="text-stone-500 font-normal">(guardada en localStorage)</span>
-            </label>
-            <div class="flex items-center gap-2 text-xs">
-              <button id="toggleKeyBtn" type="button" class="text-sky-400 hover:text-sky-300 cursor-pointer">Mostrar</button>
-              <span class="text-stone-600">|</span>
-              <button id="clearKeyBtn" type="button" class="text-rose-400 hover:text-rose-300 cursor-pointer">Limpiar</button>
-            </div>
-          </div>
-          <input
-            id="apiKeyInput"
-            type="password"
-            placeholder="AIzaSy... (opcional: sin clave usa modo simulación con hora real)"
-            class="w-full rounded-lg bg-[#1c1613] border border-[#3a2d24] px-3 py-2 text-xs font-mono text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-400"
-          />
-          <p class="text-[11px] text-stone-400 leading-relaxed">
-            Modelo: <code class="text-amber-300">gemini-2.5-flash</code>. Si no ingresas clave, la oficina ejecuta el flujo completo de 2 agentes con la hora real del navegador y te indica cómo configurar Gemini.
-          </p>
-        </div>
-
-        <!-- Respuesta final consolidada -->
-        <div class="rounded-xl bg-gradient-to-br from-[#16202a] to-[#1b1714] border border-sky-500/30 p-4">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-sky-300">Respuesta final del Coordinador</span>
-            <span id="statusPill" class="text-[11px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">En espera</span>
-          </div>
-          <p id="finalAnswer" class="text-sm sm:text-base text-stone-100 leading-relaxed">
-            Presiona <strong class="text-amber-300">Consultar oficina</strong> para iniciar el ciclo Coordinador → Validador → Coordinador.
-          </p>
-        </div>
+    <aside class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Bitácora de interacción</strong>
+        <span class="small" id="statusText">Listo</span>
       </div>
-
-      <!-- Bitácora paso a paso -->
-      <div class="lg:col-span-5 bg-[#1d1714] border border-[#382c23] rounded-2xl p-4 sm:p-5 flex flex-col shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-200/90">
-            Bitácora de interacción (2 Agentes)
-          </h2>
-          <button id="clearLogBtn" type="button" class="text-xs text-stone-400 hover:text-stone-200 cursor-pointer">
-            Limpiar
-          </button>
-        </div>
-        <div id="logContainer" class="flex-1 min-h-[220px] max-h-[340px] overflow-y-auto space-y-2.5 pr-1 text-xs">
-          <div class="rounded-lg bg-[#14100d] border border-[#2d231c] p-3 text-stone-400">
-            Esperando la primera consulta...
-          </div>
-        </div>
+      <div class="log" id="logBox"></div>
+      <div class="small">
+        Tip: haz clic sobre el <strong>Coordinador</strong> (azul) o el <strong>Validador</strong> (verde) en el mapa para cambiar el destino directo.
       </div>
-    </section>
+    </aside>
   </main>
 
   <script>
-    (function () {
-      const STORAGE_KEY = 'gemini_office_api_key_v1';
-      const MODEL_URL_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    const STORAGE_KEY = "agent_office_gemini_config_v1";
+    const DEFAULT_RULES = [
+      "validator: hora actual, reloj, fecha, zona horaria, verificación estricta, auditoría, cumplimiento, números o fechas.",
+      "coordinator: planificación, ideas, resúmenes, redacción, priorización, conversación general.",
+      "both: decisiones críticas que requieren planear y verificar (ej. aprobar un cronograma con hora límite)."
+    ].join("\n");
 
-      // Elementos DOM
-      const canvas = document.getElementById('officeCanvas');
-      const ctx = canvas.getContext('2d');
-      const coordBubble = document.getElementById('coordBubble');
-      const valBubble = document.getElementById('valBubble');
-      const liveClockText = document.getElementById('liveClockText');
-      const modeBadge = document.getElementById('modeBadge');
-      const questionInput = document.getElementById('questionInput');
-      const askBtn = document.getElementById('askBtn');
-      const apiKeyInput = document.getElementById('apiKeyInput');
-      const toggleKeyBtn = document.getElementById('toggleKeyBtn');
-      const clearKeyBtn = document.getElementById('clearKeyBtn');
-      const clearLogBtn = document.getElementById('clearLogBtn');
-      const logContainer = document.getElementById('logContainer');
-      const finalAnswer = document.getElementById('finalAnswer');
-      const statusPill = document.getElementById('statusPill');
+    const els = {
+      canvas: document.getElementById("officeCanvas"),
+      clockBadge: document.getElementById("clockBadge"),
+      modeBadge: document.getElementById("modeBadge"),
+      targetMode: document.getElementById("targetMode"),
+      quickTimeBtn: document.getElementById("quickTimeBtn"),
+      clearLogBtn: document.getElementById("clearLogBtn"),
+      promptInput: document.getElementById("promptInput"),
+      sendBtn: document.getElementById("sendBtn"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      modelInput: document.getElementById("modelInput"),
+      routingRulesInput: document.getElementById("routingRulesInput"),
+      saveConfigBtn: document.getElementById("saveConfigBtn"),
+      resetConfigBtn: document.getElementById("resetConfigBtn"),
+      logBox: document.getElementById("logBox"),
+      statusText: document.getElementById("statusText")
+    };
 
-      // Estado de animación de la oficina
-      const state = {
-        time: 0,
-        coordTyping: false,
-        valTyping: false,
-        packetActive: false,
-        packetProgress: 0,
-        packetDirection: 'toValidator', // 'toValidator' | 'toCoordinator'
-        pulseIntensity: 0,
-        isRunning: false
+    const ctx = els.canvas.getContext("2d");
+
+    const state = {
+      busy: false,
+      packet: null,
+      agents: {
+        coordinator: {
+          id: "coordinator",
+          name: "Coordinador",
+          color: "#4da3ff",
+          home: { x: 175, y: 195 },
+          pos: { x: 175, y: 195 },
+          target: { x: 175, y: 195 },
+          bubble: "Listo"
+        },
+        validator: {
+          id: "validator",
+          name: "Validador",
+          color: "#34d399",
+          home: { x: 465, y: 195 },
+          pos: { x: 465, y: 195 },
+          target: { x: 465, y: 195 },
+          bubble: "Reloj OK"
+        }
+      }
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const cfg = raw ? JSON.parse(raw) : {};
+        els.apiKeyInput.value = cfg.apiKey || "";
+        els.modelInput.value = cfg.model || "gemini-2.5-flash";
+        els.routingRulesInput.value = cfg.rules || DEFAULT_RULES;
+      } catch {
+        els.routingRulesInput.value = DEFAULT_RULES;
+      }
+      updateModeBadge();
+    }
+
+    function saveConfig() {
+      const cfg = {
+        apiKey: els.apiKeyInput.value.trim(),
+        model: els.modelInput.value.trim() || "gemini-2.5-flash",
+        rules: els.routingRulesInput.value.trim() || DEFAULT_RULES
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      updateModeBadge();
+      addLog("router", "Configuración", "Guardada en localStorage.");
+    }
+
+    function updateModeBadge() {
+      const hasKey = Boolean(els.apiKeyInput.value.trim());
+      els.modeBadge.textContent = hasKey
+        ? `Modo: Gemini (${els.modelInput.value.trim() || "gemini-2.5-flash"})`
+        : "Modo: Simulación (sin API Key)";
+    }
+
+    function getFormattedClock() {
+      const now = new Date();
+      return now.toLocaleTimeString("es-CO", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+    }
+
+    function addLog(kind, author, text) {
+      const div = document.createElement("div");
+      div.className = `log-item ${kind}`;
+      div.innerHTML = `<div class="meta">${author} · ${getFormattedClock()}</div><div>${escapeHtml(text)}</div>`;
+      els.logBox.appendChild(div);
+      els.logBox.scrollTop = els.logBox.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function moveAgentTo(agent, dest, speed = 2.4) {
+      return new Promise((resolve) => {
+        agent.target = { x: dest.x, y: dest.y };
+        function step() {
+          const dx = agent.target.x - agent.pos.x;
+          const dy = agent.target.y - agent.pos.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= speed) {
+            agent.pos.x = agent.target.x;
+            agent.pos.y = agent.target.y;
+            resolve();
+            return;
+          }
+          agent.pos.x += (dx / dist) * speed;
+          agent.pos.y += (dy / dist) * speed;
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function sleep(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    function localRoute(prompt) {
+      const q = prompt.toLowerCase();
+      const needsValidator = /(hora|reloj|fecha|validar|verificar|auditar|cumple|exacto|zona horaria)/i.test(q);
+      const needsCoord = /(plan|idea|resumen|resume|redactar|organiza|cómo|como|explica)/i.test(q);
+      if (needsValidator && needsCoord) return { route: "both", reason: "Requiere planificar y verificar con reloj/reglas." };
+      if (needsValidator) return { route: "validator", reason: "Consulta de hora o validación estricta." };
+      return { route: "coordinator", reason: "Consulta general atendida directamente por el Coordinador." };
+    }
+
+    async function callGeminiRoute(prompt, rules) {
+      const apiKey = els.apiKeyInput.value.trim();
+      const model = els.modelInput.value.trim() || "gemini-2.5-flash";
+      if (!apiKey) return localRoute(prompt);
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Eres el router del Coordinador. Reglas:\n${rules}\n\nPregunta del usuario: "${prompt}"\nResponde SOLO con JSON válido: {"route":"coordinator|validator|both","reason":"breve"}`
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.1
+        }
       };
 
-      // Cargar API Key guardada
-      function initApiKey() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY) || '';
-          apiKeyInput.value = saved;
-          updateModeBadge();
-        } catch (err) {
-          console.warn('No se pudo leer localStorage:', err);
-        }
-      }
-
-      function updateModeBadge() {
-        const hasKey = apiKeyInput.value.trim().length > 0;
-        if (hasKey) {
-          modeBadge.textContent = 'Gemini API Activa';
-          modeBadge.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
-        } else {
-          modeBadge.textContent = 'Modo Simulación';
-          modeBadge.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/40';
-        }
-      }
-
-      apiKeyInput.addEventListener('input', () => {
-        try {
-          localStorage.setItem(STORAGE_KEY, apiKeyInput.value.trim());
-        } catch (_) {}
-        updateModeBadge();
-      });
-
-      toggleKeyBtn.addEventListener('click', () => {
-        const isPassword = apiKeyInput.type === 'password';
-        apiKeyInput.type = isPassword ? 'text' : 'password';
-        toggleKeyBtn.textContent = isPassword ? 'Ocultar' : 'Mostrar';
-      });
-
-      clearKeyBtn.addEventListener('click', () => {
-        apiKeyInput.value = '';
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (_) {}
-        updateModeBadge();
-      });
-
-      clearLogBtn.addEventListener('click', () => {
-        logContainer.innerHTML = '';
-      });
-
-      // Hora real del dispositivo
-      function getSystemTimeInfo() {
-        const now = new Date();
-        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
-        const formattedFull = now.toLocaleString('es-ES', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          timeZoneName: 'short'
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
         });
-        const formattedShort = now.toLocaleTimeString('es-ES', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const parsed = JSON.parse(rawText);
+        if (["coordinator", "validator", "both"].includes(parsed.route)) {
+          return parsed;
+        }
+        return localRoute(prompt);
+      } catch (err) {
+        addLog("error", "Router fallback", `Gemini no disponible (${err.message}). Usando regla local.`);
+        return localRoute(prompt);
+      }
+    }
+
+    async function callGeminiAgent(rolePrompt, userPrompt, extraContext = "") {
+      const apiKey = els.apiKeyInput.value.trim();
+      const model = els.modelInput.value.trim() || "gemini-2.5-flash";
+      const clock = getFormattedClock();
+
+      if (!apiKey) {
+        if (rolePrompt === "validator") {
+          return `Validación completada. Hora actual del sistema: ${clock}.`;
+        }
+        if (extraContext) {
+          return `${extraContext} — Respuesta consolidada por el Coordinador.`;
+        }
+        return `Coordinador: recibí "${userPrompt}". Si necesitas hora o validación estricta, delegaré al Validador.`;
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `${rolePrompt}\nHora actual del navegador: ${clock}\nContexto adicional: ${extraContext || "ninguno"}\nPregunta: ${userPrompt}`
+              }
+            ]
+          }
+        ],
+        generationConfig: { temperature: 0.3 }
+      };
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
         });
-        return { now, timeZone, formattedFull, formattedShort, iso: now.toISOString() };
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Sin respuesta.";
+      } catch (err) {
+        return `(Fallback local · ${err.message}) Hora actual: ${clock}.`;
+      }
+    }
+
+    async function runQuery() {
+      if (state.busy) return;
+      const prompt = els.promptInput.value.trim();
+      if (!prompt) return;
+
+      state.busy = true;
+      els.sendBtn.disabled = true;
+      els.statusText.textContent = "Enrutando...";
+
+      const coord = state.agents.coordinator;
+      const val = state.agents.validator;
+      const rules = els.routingRulesInput.value.trim() || DEFAULT_RULES;
+
+      addLog("router", "Usuario", prompt);
+
+      let decision;
+      if (els.targetMode.value === "auto") {
+        decision = await callGeminiRoute(prompt, rules);
+        addLog("router", "Coordinador (Router)", `Destino: ${decision.route} — ${decision.reason}`);
+      } else {
+        decision = { route: els.targetMode.value, reason: "Selección manual." };
       }
 
-      function updateLiveClock() {
-        const info = getSystemTimeInfo();
-        liveClockText.textContent = `${info.formattedShort} (${info.timeZone})`;
-      }
-      updateLiveClock();
-      setInterval(updateLiveClock, 1000);
+      if (decision.route === "validator" && els.targetMode.value === "auto") {
+        els.statusText.textContent = "Coordinador camina al Validador...";
+        coord.bubble = "¿Hora / validar?";
+        await moveAgentTo(coord, { x: val.home.x - 65, y: val.home.y });
+        state.packet = { from: coord.pos, to: val.pos, t: 0 };
+        await sleep(350);
+        state.packet = null;
 
-      // Bitácora
-      function addLog(actor, colorClass, message) {
-        if (logContainer.children.length === 1 && logContainer.textContent.includes('Esperando la primera consulta')) {
-          logContainer.innerHTML = '';
-        }
-        const entry = document.createElement('div');
-        entry.className = 'rounded-lg bg-[#14100d] border border-[#2f241d] p-2.5 flex flex-col gap-1';
-        const stamp = new Date().toLocaleTimeString('es-ES', { hour12: false });
-        entry.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-semibold ${colorClass}">${escapeHtml(actor)}</span>
-            <span class="text-[10px] font-mono text-stone-500">${stamp}</span>
-          </div>
-          <div class="text-stone-200 leading-snug">${escapeHtml(message)}</div>
-        `;
-        logContainer.prepend(entry);
-      }
+        val.bubble = "Verificando...";
+        const valReply = await callGeminiAgent(
+          "Eres el Validador. Responde de forma breve y precisa con la hora actual o validación.",
+          prompt
+        );
+        val.bubble = getFormattedClock();
+        addLog("validator", "Validador", valReply);
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
+        await sleep(350);
+        els.statusText.textContent = "Regresando a su puesto...";
+        await moveAgentTo(coord, coord.home);
+        coord.bubble = "Listo";
 
-      // Llamada a Gemini API con reintento simple
-      async function callGemini(apiKey, systemInstruction, prompt) {
-        const url = `${MODEL_URL_BASE}?key=${encodeURIComponent(apiKey)}`;
-        const payload = {
-          systemInstruction: {
-            parts: [{ text: systemInstruction }]
-          },
-          contents: [
-            { role: 'user', parts: [{ text: prompt }] }
-          ],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 220
-          }
-        };
-
-        let delay = 800;
-        for (let attempt = 0; attempt < 3; attempt++) {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (res.status === 429 && attempt < 2) {
-            await sleep(delay);
-            delay *= 2;
-            continue;
-          }
-          if (!res.ok) {
-            const errText = await res.text();
-            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
-          }
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error('Respuesta vacía de Gemini');
-          return text.trim();
-        }
-        throw new Error('Límite de reintentos alcanzado');
+        const finalReply = await callGeminiAgent(
+          "Eres el Coordinador. Entrega la respuesta final al usuario apoyándote en el Validador.",
+          prompt,
+          valReply
+        );
+        addLog("coordinator", "Coordinador", finalReply);
+      } else if (decision.route === "validator") {
+        els.statusText.textContent = "Consultando Validador...";
+        val.bubble = "Validando...";
+        const valReply = await callGeminiAgent(
+          "Eres el Validador. Responde de forma breve y precisa.",
+          prompt
+        );
+        val.bubble = getFormattedClock();
+        addLog("validator", "Validador", valReply);
+      } else if (decision.route === "both") {
+        els.statusText.textContent = "Coordinación + Validación...";
+        coord.bubble = "Consultando...";
+        await moveAgentTo(coord, { x: val.home.x - 65, y: val.home.y });
+        const valReply = await callGeminiAgent(
+          "Eres el Validador. Verifica hora, fechas y riesgos en 1-2 frases.",
+          prompt
+        );
+        addLog("validator", "Validador", valReply);
+        await moveAgentTo(coord, coord.home);
+        const finalReply = await callGeminiAgent(
+          "Eres el Coordinador. Sintetiza plan + validación en 2 frases.",
+          prompt,
+          valReply
+        );
+        coord.bubble = "Aprobado";
+        addLog("coordinator", "Coordinador", finalReply);
+      } else {
+        els.statusText.textContent = "Respondiendo directo...";
+        coord.bubble = "Resolviendo...";
+        const reply = await callGeminiAgent(
+          "Eres el Coordinador. Responde directo y claro.",
+          prompt
+        );
+        coord.bubble = "Listo";
+        addLog("coordinator", "Coordinador", reply);
       }
 
-      function sleep(ms) {
-        return new Promise((resolve) => setTimeout(resolve, ms));
-      }
+      els.statusText.textContent = "Listo";
+      els.sendBtn.disabled = false;
+      state.busy = false;
+    }
 
-      // Animación de paquete viajando entre escritorios
-      function animatePacket(direction, durationMs = 1100) {
-        return new Promise((resolve) => {
-          state.packetDirection = direction;
-          state.packetProgress = 0;
-          state.packetActive = true;
-          state.pulseIntensity = 1;
-          const start = performance.now();
-
-          function step(now) {
-            const t = Math.min(1, (now - start) / durationMs);
-            state.packetProgress = t;
-            if (t < 1) {
-              requestAnimationFrame(step);
-            } else {
-              state.packetActive = false;
-              resolve();
-            }
-          }
-          requestAnimationFrame(step);
-        });
-      }
-
-      // Flujo principal de 2 agentes
-      async function runOfficeQuery() {
-        if (state.isRunning) return;
-        const question = (questionInput.value || '¿Qué hora es?').trim();
-        const apiKey = apiKeyInput.value.trim();
-        const useGemini = apiKey.length > 0;
-
-        state.isRunning = true;
-        askBtn.disabled = true;
-        statusPill.textContent = 'Procesando...';
-        statusPill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
-
-        try {
-          // Paso 1: Coordinador recibe y delega
-          state.coordTyping = true;
-          coordBubble.textContent = `Recibí: "${question}". Delegando al Validador...`;
-          addLog('Coordinador', 'text-sky-400', `Recibe consulta del usuario y solicita verificación horaria al Validador.`);
-          await sleep(650);
-
-          await animatePacket('toValidator', 1000);
-          state.coordTyping = false;
-
-          // Paso 2: Validador consulta hora real del sistema
-          state.valTyping = true;
-          const timeInfo = getSystemTimeInfo();
-          valBubble.textContent = `Verificando reloj: ${timeInfo.formattedShort}...`;
-          addLog('Validador', 'text-amber-400', `Hora del sistema leída: ${timeInfo.formattedFull}.`);
-
-          let validatorReport = '';
-          if (useGemini) {
-            try {
-              validatorReport = await callGemini(
-                apiKey,
-                'Eres el agente Validador de una oficina. Verifica y reporta la hora exacta del sistema en español, de forma breve y clara, sin inventar horas.',
-                `Pregunta del usuario: "${question}". Hora real del sistema: ${timeInfo.formattedFull} (Zona: ${timeInfo.timeZone}). Confirma la hora exacta para el Coordinador.`
-              );
-            } catch (err) {
-              addLog('Sistema', 'text-rose-400', `Error en Gemini (Validador): ${err.message}. Usando respaldo local.`);
-              validatorReport = `Hora verificada: ${timeInfo.formattedFull} (${timeInfo.timeZone}).`;
-            }
-          } else {
-            await sleep(550);
-            validatorReport = `[Simulación] Hora verificada: ${timeInfo.formattedFull} (${timeInfo.timeZone}).`;
-          }
-
-          valBubble.textContent = `Confirmado: ${timeInfo.formattedShort}. Enviando al Coordinador.`;
-          addLog('Validador → Coordinador', 'text-amber-300', validatorReport);
-          await sleep(500);
-
-          await animatePacket('toCoordinator', 1000);
-          state.valTyping = false;
-
-          // Paso 3: Coordinador consolida y responde al usuario
-          state.coordTyping = true;
-          coordBubble.textContent = 'Consolidando respuesta final...';
-
-          let finalText = '';
-          if (useGemini) {
-            try {
-              finalText = await callGemini(
-                apiKey,
-                'Eres el agente Coordinador de una oficina. Recibes el reporte del Validador y entregas la respuesta final al usuario en español, amable y concisa.',
-                `Pregunta original: "${question}". Reporte del Validador: "${validatorReport}". Redacta la respuesta final.`
-              );
-            } catch (err) {
-              addLog('Sistema', 'text-rose-400', `Error en Gemini (Coordinador): ${err.message}. Usando respaldo local.`);
-              finalText = `Según nuestro Validador, son las ${timeInfo.formattedFull}.`;
-            }
-          } else {
-            await sleep(500);
-            finalText = `Según el Validador, la hora actual en tu dispositivo es ${timeInfo.formattedFull}. (Agrega tu API Key de Gemini para respuestas generadas por IA).`;
-          }
-
-          state.coordTyping = false;
-          coordBubble.textContent = `Listo: ${timeInfo.formattedShort}`;
-          valBubble.textContent = 'Verificación completada.';
-          finalAnswer.textContent = finalText;
-          addLog('Coordinador → Usuario', 'text-emerald-400', finalText);
-
-          statusPill.textContent = useGemini ? 'Gemini OK' : 'Simulación OK';
-          statusPill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-        } finally {
-          state.coordTyping = false;
-          state.valTyping = false;
-          state.isRunning = false;
-          askBtn.disabled = false;
+    function drawFloor() {
+      const tile = 32;
+      for (let y = 0; y < els.canvas.height; y += tile) {
+        for (let x = 0; x < els.canvas.width; x += tile) {
+          ctx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? "#232a3b" : "#1d2332";
+          ctx.fillRect(x, y, tile, tile);
         }
       }
 
-      askBtn.addEventListener('click', runOfficeQuery);
-      questionInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') runOfficeQuery();
-      });
-
-      // Renderizado Pixel Art en Canvas
-      function resizeCanvas() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Escritorios base
+      const desks = [
+        { x: 135, y: 155, label: "Mesa Coord" },
+        { x: 425, y: 155, label: "Mesa Valid" }
+      ];
+      for (const d of desks) {
+        ctx.fillStyle = "#6b4423";
+        ctx.fillRect(d.x, d.y, 80, 34);
+        ctx.strokeStyle = "#3f2612";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(d.x, d.y, 80, 34);
       }
+    }
 
-      function drawPixelRect(x, y, w, h, color) {
-        ctx.fillStyle = color;
-        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    function drawAgent(agent) {
+      const { x, y } = agent.pos;
+
+      // Sombra
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 22, 16, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cuerpo retro
+      ctx.fillStyle = agent.color;
+      ctx.fillRect(x - 12, y - 4, 24, 22);
+
+      // Cabeza
+      ctx.fillStyle = "#f4c79c";
+      ctx.fillRect(x - 10, y - 22, 20, 18);
+
+      // Ojos
+      ctx.fillStyle = "#11141c";
+      ctx.fillRect(x - 6, y - 15, 3, 4);
+      ctx.fillRect(x + 3, y - 15, 3, 4);
+
+      // Etiqueta
+      ctx.fillStyle = "#0e131d";
+      ctx.fillRect(x - 42, y + 28, 84, 18);
+      ctx.strokeStyle = agent.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 42, y + 28, 84, 18);
+      ctx.fillStyle = "#eef3ff";
+      ctx.font = "11px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(agent.name, x, y + 41);
+
+      // Globo
+      if (agent.bubble) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(x - 48, y - 48, 96, 20);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "10px monospace";
+        ctx.fillText(agent.bubble.slice(0, 15), x, y - 34);
       }
+    }
 
-      function drawOffice() {
-        const w = canvas.clientWidth || 960;
-        const h = canvas.clientHeight || 480;
-        const wallH = h * 0.54;
+    function renderLoop() {
+      els.clockBadge.textContent = getFormattedClock();
+      drawFloor();
+      drawAgent(state.agents.coordinator);
+      drawAgent(state.agents.validator);
 
-        // Pared de ladrillo cálida
-        drawPixelRect(0, 0, w, wallH, '#4a2b22');
-        const brickH = 16;
-        const brickW = 36;
-        for (let y = 0; y < wallH; y += brickH) {
-          const offset = ((y / brickH) % 2) * (brickW / 2);
-          for (let x = -brickW; x < w + brickW; x += brickW) {
-            drawPixelRect(x + offset + 1, y + 1, brickW - 3, brickH - 3, (Math.floor(x + y) % 3 === 0) ? '#593429' : '#4f2e24');
-          }
-        }
-
-        // Vigas verticales
-        drawPixelRect(w * 0.08, 0, 14, wallH, '#2e1c14');
-        drawPixelRect(w * 0.5 - 7, 0, 14, wallH, '#2e1c14');
-        drawPixelRect(w * 0.92 - 14, 0, 14, wallH, '#2e1c14');
-
-        // Piso de madera
-        drawPixelRect(0, wallH, w, h - wallH, '#8c532c');
-        const plankH = 22;
-        for (let y = wallH; y < h; y += plankH) {
-          drawPixelRect(0, y, w, 2, '#6b3d1e');
-          const shade = ((y - wallH) / plankH) % 2 === 0 ? '#965a31' : '#844d28';
-          drawPixelRect(0, y + 2, w, plankH - 2, shade);
-        }
-
-        // Luces colgantes cálidas
-        const lampXs = [w * 0.22, w * 0.5, w * 0.78];
-        lampXs.forEach((lx, i) => {
-          const cordH = 44 + (i % 2) * 14;
-          drawPixelRect(lx - 1, 0, 2, cordH, '#1c1613');
-          const glow = ctx.createRadialGradient(lx, cordH + 10, 4, lx, cordH + 10, 95);
-          glow.addColorStop(0, 'rgba(251, 191, 36, 0.35)');
-          glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(lx, cordH + 10, 95, 0, Math.PI * 2);
-          ctx.fill();
-          drawPixelRect(lx - 9, cordH, 18, 8, '#261d17');
-          drawPixelRect(lx - 5, cordH + 8, 10, 8, '#fde68a');
-        });
-
-        // Plantas decorativas pixel art
-        const plantXs = [w * 0.13, w * 0.5, w * 0.87];
-        plantXs.forEach((px) => {
-          const py = wallH - 6;
-          drawPixelRect(px - 12, py - 18, 24, 22, '#9a4f2d');
-          drawPixelRect(px - 16, py - 38, 14, 20, '#2f7d4c');
-          drawPixelRect(px + 2, py - 42, 14, 24, '#3ca362');
-          drawPixelRect(px - 6, py - 52, 14, 26, '#23633b');
-        });
-
-        // Coordenadas de los 2 escritorios
-        const leftX = w * 0.28;
-        const rightX = w * 0.72;
-        const deskY = h * 0.65;
-
-        // Línea de comunicación entre agentes
-        state.pulseIntensity = Math.max(0, state.pulseIntensity - 0.015);
-        ctx.save();
-        ctx.setLineDash([8, 8]);
-        ctx.lineDashOffset = -state.time * 0.04;
-        ctx.strokeStyle = state.packetActive || state.pulseIntensity > 0.1
-          ? 'rgba(56, 189, 248, 0.85)'
-          : 'rgba(245, 158, 11, 0.25)';
-        ctx.lineWidth = 3;
+      if (state.packet) {
+        ctx.fillStyle = "#fbbf24";
         ctx.beginPath();
-        ctx.moveTo(leftX + 58, deskY - 12);
-        ctx.lineTo(rightX - 58, deskY - 12);
-        ctx.stroke();
-        ctx.restore();
-
-        // Dibujar Coordinador (izquierda)
-        drawAgent(leftX, deskY, {
-          hair: '#1e293b',
-          shirt: '#0284c7',
-          screenGlow: '#38bdf8',
-          typing: state.coordTyping,
-          blink: Math.sin(state.time * 0.003) > 0.96
-        });
-
-        // Dibujar Validador (derecha)
-        drawAgent(rightX, deskY, {
-          hair: '#78350f',
-          shirt: '#d97706',
-          screenGlow: '#fbbf24',
-          typing: state.valTyping,
-          blink: Math.cos(state.time * 0.0027) > 0.96
-        });
-
-        // Paquete animado viajando entre escritorios
-        if (state.packetActive) {
-          const fromX = state.packetDirection === 'toValidator' ? leftX + 56 : rightX - 56;
-          const toX = state.packetDirection === 'toValidator' ? rightX - 56 : leftX + 56;
-          const px = fromX + (toX - fromX) * state.packetProgress;
-          const arcY = deskY - 38 - Math.sin(state.packetProgress * Math.PI) * 34;
-
-          drawPixelRect(px - 14, arcY - 10, 28, 20, '#0f172a');
-          ctx.strokeStyle = state.packetDirection === 'toValidator' ? '#38bdf8' : '#fbbf24';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(px - 14, arcY - 10, 28, 20);
-          drawPixelRect(px - 8, arcY - 3, 16, 4, '#f8fafc');
-        }
+        ctx.arc(
+          (state.packet.from.x + state.packet.to.x) / 2,
+          (state.packet.from.y + state.packet.to.y) / 2 - 14,
+          6,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
       }
+      requestAnimationFrame(renderLoop);
+    }
 
-      function drawAgent(cx, deskY, cfg) {
-        const bob = cfg.typing ? Math.sin(state.time * 0.025) * 2.5 : 0;
+    els.canvas.addEventListener("click", (e) => {
+      const rect = els.canvas.getBoundingClientRect();
+      const scaleX = els.canvas.width / rect.width;
+      const scaleY = els.canvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
 
-        // Silla y torso del personaje detrás del escritorio
-        drawPixelRect(cx - 22, deskY - 56 + bob, 44, 34, cfg.shirt);
-        // Cabeza
-        drawPixelRect(cx - 16, deskY - 86 + bob, 32, 30, '#f3c69f');
-        // Cabello
-        drawPixelRect(cx - 18, deskY - 92 + bob, 36, 12, cfg.hair);
-        // Ojos
-        if (!cfg.blink) {
-          drawPixelRect(cx - 9, deskY - 73 + bob, 5, 6, '#1c1917');
-          drawPixelRect(cx + 4, deskY - 73 + bob, 5, 6, '#1c1917');
-        } else {
-          drawPixelRect(cx - 9, deskY - 70 + bob, 5, 2, '#1c1917');
-          drawPixelRect(cx + 4, deskY - 70 + bob, 5, 2, '#1c1917');
-        }
+      const dCoord = Math.hypot(x - state.agents.coordinator.pos.x, y - state.agents.coordinator.pos.y);
+      const dVal = Math.hypot(x - state.agents.validator.pos.x, y - state.agents.validator.pos.y);
 
-        // Monitor en el escritorio
-        drawPixelRect(cx - 26, deskY - 46, 52, 32, '#1e293b');
-        drawPixelRect(cx - 22, deskY - 42, 44, 24, cfg.screenGlow);
-        drawPixelRect(cx - 5, deskY - 14, 10, 10, '#334155');
-
-        // Escritorio de madera
-        drawPixelRect(cx - 68, deskY - 6, 136, 16, '#5c361c');
-        drawPixelRect(cx - 62, deskY + 10, 14, 44, '#3d2312');
-        drawPixelRect(cx + 48, deskY + 10, 14, 44, '#3d2312');
+      if (dCoord < 45) {
+        els.targetMode.value = "coordinator";
+        addLog("router", "Mapa", "Seleccionaste destino directo: Coordinador.");
+      } else if (dVal < 45) {
+        els.targetMode.value = "validator";
+        addLog("router", "Mapa", "Seleccionaste destino directo: Validador.");
       }
+    });
 
-      function loop(now) {
-        state.time = now;
-        drawOffice();
-        requestAnimationFrame(loop);
-      }
+    els.sendBtn.addEventListener("click", runQuery);
+    els.promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runQuery();
+    });
+    els.quickTimeBtn.addEventListener("click", () => {
+      els.promptInput.value = "¿Qué hora es?";
+      runQuery();
+    });
+    els.clearLogBtn.addEventListener("click", () => {
+      els.logBox.innerHTML = "";
+    });
+    els.saveConfigBtn.addEventListener("click", saveConfig);
+    els.resetConfigBtn.addEventListener("click", () => {
+      els.routingRulesInput.value = DEFAULT_RULES;
+      saveConfig();
+    });
 
-      window.addEventListener('resize', resizeCanvas);
-      initApiKey();
-      resizeCanvas();
-      requestAnimationFrame(loop);
-    })();
+    loadConfig();
+    addLog("coordinator", "Sistema", "Oficina iniciada. Escribe una pregunta o haz clic en 'Preguntar hora'.");
+    renderLoop();
   </script>
 </body>
 </html>
